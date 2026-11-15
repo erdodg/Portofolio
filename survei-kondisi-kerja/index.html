@@ -227,9 +227,8 @@
 <script>
 /* ================= PENGATURAN (ubah di sini) ================= */
 const CONFIG = {
-  // URL Web App Google Apps Script (berakhiran /exec). Kosong = mode uji, tidak ada yang tersimpan.
-  // Supabase (publishable key aman dipasang di halaman publik, asalkan RLS aktif)
-  SUPABASE_URL: "https://wuivmcvlitkzjyhgdpy.supabase.co",
+  // Supabase: URL project dan publishable key (aman di halaman publik, asal RLS aktif).
+  SUPABASE_URL: "https://wuivmcvlitkzjyhgdpyj.supabase.co",
   SUPABASE_KEY: "sb_publishable_SEzmKDvdc84355tSvofkcw_p5akwCBC",
   KANAL_HASIL: "grup tempat Anda menerima link ini",
   TANGGAL_HASIL: "akhir periode survei",
@@ -448,7 +447,7 @@ function collect(){
   return data;
 }
 
-function demoMode(){ return !CONFIG.SUPABASE_KEY; }
+function demoMode(){ return !CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_KEY; }
 
 async function send(payload){
   if (demoMode()){ console.info("Mode uji, data tidak dikirim:", payload); return; }
