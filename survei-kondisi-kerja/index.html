@@ -56,6 +56,7 @@
   .opt input{position:absolute;opacity:0;pointer-events:none}
   .opt label{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-size:15px;transition:all .15s;background:#fff}
   .opt label::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid #b9b2a6;flex:none;transition:all .15s}
+  .opt.chk label::before{border-radius:4px}
   .opt input:checked + label{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
   .opt input:checked + label::before{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px #fff}
   .opt input:focus-visible + label{outline:3px solid #9fd3cb;outline-offset:2px}
@@ -325,7 +326,29 @@ const PAGES = [
     {type:"select", id:"q19", title:"Di sektor industri apa Anda bekerja?", opts:["Manufaktur","Perbankan dan keuangan","Asuransi","Telekomunikasi dan teknologi informasi","Ritel dan FMCG","Energi dan pertambangan","Kesehatan dan farmasi","Pendidikan","Pemerintahan atau BUMN","Logistik dan transportasi","Jasa profesional atau konsultan","Media dan kreatif","Lainnya"]},
     {type:"choice", id:"q20", title:"Bagaimana pola kerja Anda saat ini?", cols:3, opts:["WFO","Hybrid","WFH"]},
     {type:"choice", id:"q21", title:"Rata-rata, berapa jam lembur Anda per minggu?", cols:2, opts:["Tidak pernah lembur","Kurang dari 5 jam","5 sampai 10 jam","Lebih dari 10 jam"]},
-    {type:"choice", id:"q22", title:"Apakah di unit Anda ada program improvement formal (misalnya kaizen, OKR perbaikan, atau inisiatif AI)?", cols:3, opts:["Ya","Tidak","Tidak tahu"]}
+    {type:"choice", id:"q22", title:"Apakah di unit Anda ada program improvement formal (misalnya kaizen, OKR perbaikan, atau inisiatif AI)?", cols:3, opts:["Ya","Tidak","Tidak tahu"]},
+    {type:"check", id:"q22b", title:"Metode atau pendekatan improvement apa yang dipakai di unit kerja Anda?", help:"Boleh pilih lebih dari satu.", excl:["Tidak ada metode baku","Tidak tahu"], opts:[
+      "Lean (mengurangi pemborosan)",
+      "Kaizen / perbaikan kecil berkelanjutan, termasuk kaizen event",
+      "PDCA / PDSA (Plan-Do-Check-Act)",
+      "Six Sigma atau Lean Six Sigma (DMAIC)",
+      "TQM / sistem manajemen mutu (misalnya ISO 9001)",
+      "5S / 5R (ringkas, rapi, resik, rawat, rajin)",
+      "Gugus Kendali Mutu (GKM) / Quality Control Circle",
+      "Analisis akar masalah (5 Why, fishbone)",
+      "Kanban, visual management, atau daily huddle",
+      "Agile / Scrum",
+      "Design Thinking",
+      "Metode inovasi lain (TRIZ, hackathon, eksperimen cepat)",
+      "Sistem saran / kotak ide",
+      "Otomasi proses (RPA)",
+      "Pemanfaatan AI",
+      "Lainnya",
+      "Tidak ada metode baku, improvement berjalan sesuai kebutuhan",
+      "Tidak tahu"
+    ]},
+    {type:"text", id:"q22b_lainnya", optional:true, title:"Jika memilih \"Lainnya\" atau ada metode lain, sebutkan di sini (opsional)"},
+    {type:"choice", id:"q22c", title:"Apakah Anda pernah mendapat pelatihan untuk metode improvement yang Anda sebutkan?", help:"Jawab sesuai metode terbanyak yang Anda pakai.", cols:2, opts:["Pelatihan bersertifikat","Pelatihan tanpa sertifikasi","Pengenalan singkat","Belum pernah"]}
   ]}
 ];
 
@@ -344,7 +367,10 @@ let page = 0, startedAt = null, lastPayload = null;
 function renderItem(it){
   const help = it.help ? `<p class="q-help">${esc(it.help)}</p>` : "";
   let body = "";
-  if (it.type === "choice"){
+  if (it.type === "check"){
+    body = `<div class="opts">` + it.opts.map((o,i)=>
+      `<div class="opt chk"><input type="checkbox" id="${it.id}_${i}" name="${it.id}" value="${esc(o)}"><label for="${it.id}_${i}">${esc(o)}</label></div>`).join("") + `</div>`;
+  } else if (it.type === "choice"){
     body = `<div class="opts ${it.cols?'cols-'+it.cols:''}">` + it.opts.map((o,i)=>
       `<div class="opt"><input type="radio" id="${it.id}_${i}" name="${it.id}" value="${esc(o)}"><label for="${it.id}_${i}">${esc(o)}</label></div>`).join("") + `</div>`;
   } else if (it.type === "select"){
@@ -412,6 +438,8 @@ function validatePage(i){
     } else if (it.type === "number"){
       const v = Number(val(it.id));
       ok = val(it.id)!=="" && Number.isFinite(v) && v>=it.min && v<=it.max;
+    } else if (it.type === "check"){
+      ok = form.querySelectorAll(`input[name="${it.id}"]:checked`).length > 0;
     } else ok = !!val(it.id);
     box.classList.toggle("err", !ok);
     if(!ok && !firstBad) firstBad = box;
@@ -421,6 +449,17 @@ function validatePage(i){
 }
 
 form.addEventListener("change", e=>{
+  const it = e.target;
+  if (it.type === "checkbox"){
+    const item = PAGES.flatMap(p=>p.items).find(x=>x.id===it.name);
+    if (item && item.excl){
+      if (item.excl.includes(it.value) && it.checked){
+        form.querySelectorAll(`input[name="${it.name}"]:checked`).forEach(c=>{ if(c!==it) c.checked=false; });
+      } else if (!item.excl.includes(it.value) && it.checked){
+        form.querySelectorAll(`input[name="${it.name}"]`).forEach(c=>{ if(item.excl.includes(c.value)) c.checked=false; });
+      }
+    }
+  }
   const row = e.target.closest(".grid-row"); if(row) row.classList.remove("err");
   const box = e.target.closest(".q");
   if (box && box.classList.contains("err")){
@@ -435,6 +474,7 @@ function collect(){
   PAGES.forEach(p=>p.items.forEach(it=>{
     if (it.type === "grid") it.rows.forEach((_,ri)=>{ const n=`${it.id}_${ri+1}`; data[n] = val(n)===""?"":Number(val(n)); });
     else if (it.type === "number") data[it.id] = Number(val(it.id));
+    else if (it.type === "check") data[it.id] = [...form.querySelectorAll(`input[name="${it.id}"]:checked`)].map(e=>e.value);
     else data[it.id] = val(it.id);
   }));
   const mean = a => a.reduce((s,x)=>s+x,0)/a.length;
