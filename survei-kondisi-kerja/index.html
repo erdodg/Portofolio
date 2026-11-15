@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kerja Rutin, Tapi Disuruh Improve Terus? | Survei Kondisi Kerja</title>
+<meta name="description" content="Survei anonim ±5 menit. Cek zona kerja Anda: Autopilot, Treadmill, Sepi, atau Tumbuh.">
+<meta property="og:title" content="Kerja Rutin, Tapi Disuruh Improve Terus?">
+<meta property="og:description" content="Survei anonim ±5 menit. Langsung lihat zona kerja Anda: Autopilot, Treadmill, Sepi, atau Tumbuh.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f3ee; --card:#ffffff; --ink:#18232f; --muted:#5d6874; --line:#e4ded4;
+    --accent:#0f6b63; --accent-soft:#e3f1ee; --warn:#b4471f; --warn-soft:#fbece5;
+    --z-auto:#5b7088; --z-tread:#c2410c; --z-sepi:#7c6aa8; --z-tumbuh:#15803d;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:720px;margin:0 auto;padding:20px 16px 96px}
+  .topbar{position:sticky;top:0;z-index:10;background:rgba(246,243,238,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  .topbar .inner{max-width:720px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+  .brand{font-weight:700;font-size:13px;letter-spacing:.02em;color:var(--muted);white-space:nowrap}
+  .progress{flex:1;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+  .progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .35s ease}
+  .step-label{font-size:12px;color:var(--muted);white-space:nowrap;min-width:44px;text-align:right}
+  .demo{background:var(--warn-soft);color:var(--warn);font-size:13px;padding:8px 16px;text-align:center;font-weight:600}
+  h1{font-size:clamp(28px,6vw,42px);line-height:1.12;letter-spacing:-.02em;margin:18px 0 12px;font-weight:800}
+  h1 em{font-style:normal;color:var(--accent)}
+  h2{font-size:22px;letter-spacing:-.01em;margin:6px 0 4px;font-weight:800}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+  .lede{font-size:17px;color:#2c3a48}
+  .sub{color:var(--muted);margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+  .fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+  .fact b{display:block;font-size:20px}
+  .fact span{font-size:12px;color:var(--muted)}
+  .defs{display:grid;gap:10px}
+  .def{border-left:3px solid var(--accent);padding:4px 0 4px 12px}
+  .def b{display:block}
+  ul.clean{padding-left:18px;margin:8px 0}
+  ul.clean li{margin:4px 0}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0;transition:border-color .2s, box-shadow .2s}
+  .q.err{border-color:var(--warn);box-shadow:0 0 0 3px var(--warn-soft)}
+  .q-title{font-weight:700;font-size:16px;margin:0 0 4px}
+  .q-help{font-size:13px;color:var(--muted);margin:0 0 12px}
+  .q-err{display:none;color:var(--warn);font-size:13px;font-weight:600;margin-top:8px}
+  .q.err .q-err{display:block}
+  .opts{display:grid;gap:8px}
+  .opt{position:relative}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .opt label{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-size:15px;transition:all .15s;background:#fff}
+  .opt label::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid #b9b2a6;flex:none;transition:all .15s}
+  .opt input:checked + label{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+  .opt input:checked + label::before{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px #fff}
+  .opt input:focus-visible + label{outline:3px solid #9fd3cb;outline-offset:2px}
+  .opts.cols-3{grid-template-columns:repeat(3,1fr)}
+  .opts.cols-2{grid-template-columns:repeat(2,1fr)}
+  select,input[type=number],input[type=email],textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  select:focus,input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  textarea{min-height:110px;resize:vertical}
+  .grid-row{padding:14px 0;border-top:1px solid var(--line)}
+  .grid-row:first-of-type{border-top:0;padding-top:4px}
+  .grid-row.err .row-text{color:var(--warn)}
+  .row-text{font-size:15px;margin:0 0 10px}
+  .scale{display:grid;gap:6px}
+  .scale .opt label{flex-direction:column;justify-content:center;gap:2px;padding:9px 4px;text-align:center;font-size:11px;line-height:1.2;min-height:56px}
+  .scale .opt label::before{display:none}
+  .scale .opt label b{font-size:16px}
+  .scale-ends{display:none;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+  @media (max-width:520px){
+    .scale .opt label small{display:none}
+    .scale .opt label{min-height:44px}
+    .scale-ends{display:flex}
+    .opts.cols-3{grid-template-columns:1fr}
+    .facts{grid-template-columns:repeat(3,1fr)}
+  }
+  .nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);backdrop-filter:blur(6px);z-index:10}
+  .nav .inner{max-width:720px;margin:0 auto;padding:12px 16px;display:flex;gap:10px}
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:13px 18px;font-weight:700;font-size:15px}
+  .btn{background:var(--accent);color:#fff;flex:1}
+  .btn:hover{filter:brightness(1.06)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+  .btn-big{width:100%;padding:16px;font-size:17px;margin-top:8px}
+  .hidden{display:none !important}
+  .fineprint{font-size:12px;color:var(--muted)}
+  /* hasil */
+  .zone-name{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin:4px 0 8px}
+  .map{position:relative;aspect-ratio:1/1;max-width:420px;margin:18px auto 8px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px}
+  .quad{border-radius:12px;padding:10px;font-size:12px;font-weight:700;display:flex;flex-direction:column;justify-content:flex-start;opacity:.35;transition:opacity .4s}
+  .quad small{font-weight:500;opacity:.9}
+  .quad.on{opacity:1;box-shadow:0 0 0 3px rgba(0,0,0,.08)}
+  .q-auto{background:#e3e9f0;color:var(--z-auto)}
+  .q-tread{background:#fbe3d6;color:var(--z-tread)}
+  .q-sepi{background:#ece8f6;color:var(--z-sepi)}
+  .q-tumbuh{background:#dcf1e1;color:var(--z-tumbuh)}
+  .dot{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--ink);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);transform:translate(-50%,50%);transition:left .8s cubic-bezier(.2,.8,.2,1),bottom .8s cubic-bezier(.2,.8,.2,1)}
+  .axis{font-size:11px;color:var(--muted);text-align:center;max-width:420px;margin:0 auto}
+  .axis-y{display:flex;justify-content:space-between;max-width:420px;margin:0 auto 4px;font-size:11px;color:var(--muted)}
+  .share{display:flex;gap:10px;flex-wrap:wrap}
+  .share a,.share button{flex:1;text-align:center;text-decoration:none}
+  .wa{background:#1f9d55;color:#fff;border-radius:12px;padding:13px 18px;font-weight:700}
+  .ok{color:var(--accent);font-weight:700}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="inner">
+    <div class="brand">Survei Kondisi Kerja</div>
+    <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+    <div class="step-label" id="stepLabel"></div>
+  </div>
+</div>
+<div id="demoBanner" class="demo hidden">Mode uji: jawaban belum tersimpan ke mana pun.</div>
+
+<main class="wrap">
+
+  <!-- PEMBUKA -->
+  <section id="intro">
+    <div class="kicker">Survei anonim · ±5 menit</div>
+    <h1>Kerja rutin, tapi disuruh <em>improve terus?</em></h1>
+    <p class="lede">Banyak pekerja menjalani rutinitas yang sama sambil terus diminta ide perbaikan, target efisiensi, dan laporan kemajuan. Ada yang merasa makin berkembang, ada yang justru makin lelah. Kapan improvement terasa menantang, dan kapan terasa membebani?</p>
+
+    <div class="facts">
+      <div class="fact"><b>±5</b><span>menit</span></div>
+      <div class="fact"><b>0</b><span>nama &amp; email</span></div>
+      <div class="fact"><b>4</b><span>zona kerja</span></div>
+    </div>
+
+    <div class="card">
+      <b>Setelah selesai, Anda langsung melihat zona kerja Anda:</b> Autopilot, Treadmill, Sepi, atau Tumbuh.
+    </div>
+
+    <div class="card defs">
+      <div class="def"><b>Pekerjaan rutin (BAU, business as usual)</b>Pekerjaan berulang yang jalannya sudah pakem.</div>
+      <div class="def"><b>Improvement</b>Kegiatan memperbaiki cara kerja atau proses kerja, atau menghadirkan inovasi, yang dikerjakan di samping pekerjaan rutin.</div>
+    </div>
+
+    <ul class="clean fineprint">
+      <li>Survei ini bersifat sukarela (voluntary survey).</li>
+      <li>Kami tidak mengumpulkan nama, email, atau nomor karyawan.</li>
+      <li>Anda boleh berhenti kapan saja. Jawaban baru tersimpan saat Anda menekan Kirim di halaman terakhir.</li>
+      <li>Tidak ada jawaban benar atau salah. Jawab sesuai kondisi Anda sendiri.</li>
+      <li>Bagian dari tugas Leadership and Organizational Behavior, MBA Universitas Gadjah Mada.</li>
+    </ul>
+
+    <button class="btn btn-big" id="startBtn">Mulai survei</button>
+  </section>
+
+  <!-- HALAMAN PERTANYAAN -->
+  <form id="survey" class="hidden" novalidate autocomplete="off">
+    <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1"></label></div>
+    <div id="pages"></div>
+  </form>
+
+  <!-- TIDAK MEMENUHI SYARAT -->
+  <section id="ineligible" class="hidden">
+    <h1>Terima kasih sudah mampir</h1>
+    <p class="lede">Survei ini khusus untuk karyawan penuh waktu, jadi Anda tidak perlu melanjutkan. Kalau punya rekan yang bekerja penuh waktu, silakan teruskan link ini kepada mereka.</p>
+  </section>
+
+  <!-- HASIL -->
+  <section id="result" class="hidden">
+    <div class="kicker">Jawaban Anda sudah tersimpan</div>
+    <h1>Terima kasih!</h1>
+    <p class="sub">Berdasarkan jawaban Anda, kondisi kerja Anda paling dekat dengan:</p>
+    <div class="zone-name" id="zoneName"></div>
+    <p class="lede" id="zoneDesc"></p>
+
+    <div class="axis-y"><span>↑ Tuntutan improvement tinggi</span></div>
+    <div class="map" id="map">
+      <div class="quad q-tumbuh" data-z="tumbuh">Zona Tumbuh<small>variatif, dituntut berkembang</small></div>
+      <div class="quad q-tread" data-z="treadmill">Zona Treadmill<small>rutin, terus diminta berbenah</small></div>
+      <div class="quad q-sepi" data-z="sepi">Zona Sepi<small>variatif, minim dorongan</small></div>
+      <div class="quad q-auto" data-z="autopilot">Zona Autopilot<small>rutin, minim tuntutan</small></div>
+      <div class="dot" id="dot" style="left:50%;bottom:50%"></div>
+    </div>
+    <div class="axis">Pekerjaan rutin rendah ← → Pekerjaan rutin tinggi</div>
+    <p class="fineprint" style="text-align:center">Ini gambaran persepsi kondisi kerja Anda berdasarkan jawaban tadi, bukan penilaian atau diagnosis.</p>
+
+    <div class="card">
+      <b>Tebakan Anda: <span id="guessEcho"></span></b>
+      <p class="fineprint" style="margin:6px 0 0">Apakah tebakan mayoritas responden cocok dengan datanya? Hasil lengkap akan dibagikan di <span class="cfg-kanal"></span> pada <span class="cfg-tanggal"></span>.</p>
+    </div>
+
+    <div class="card">
+      <b>Penasaran zona rekan Anda?</b>
+      <p class="fineprint" style="margin:6px 0 12px">Makin beragam industrinya, makin menarik hasilnya.</p>
+      <div class="share">
+        <a class="wa" id="waShare" target="_blank" rel="noopener">Bagikan via WhatsApp</a>
+        <button type="button" class="btn-ghost" id="copyLink">Salin link</button>
+      </div>
+    </div>
+
+    <div class="card" id="emailCard">
+      <b>Ingin dikirimi ringkasan hasil?</b>
+      <p class="fineprint" style="margin:6px 0 12px">Opsional. Email disimpan terpisah dan tidak terhubung dengan jawaban survei Anda.</p>
+      <input type="email" id="emailInput" placeholder="nama@email.com">
+      <button type="button" class="btn btn-big" id="emailBtn">Kirim email saya</button>
+      <p class="ok hidden" id="emailOk">Tercatat. Terima kasih!</p>
+    </div>
+  </section>
+
+  <!-- GAGAL KIRIM -->
+  <section id="failed" class="hidden">
+    <h1>Jawaban belum terkirim</h1>
+    <p class="lede">Sepertinya koneksi terputus. Jawaban Anda masih ada di halaman ini, jadi coba kirim lagi.</p>
+    <button class="btn btn-big" id="retryBtn">Kirim ulang</button>
+  </section>
+</main>
+
+<div class="nav hidden" id="nav">
+  <div class="inner">
+    <button type="button" class="btn-ghost" id="backBtn">Kembali</button>
+    <button type="button" class="btn" id="nextBtn">Lanjut</button>
+  </div>
+</div>
+
+<script>
+/* ================= PENGATURAN (ubah di sini) ================= */
+const CONFIG = {
+  // URL Web App Google Apps Script (berakhiran /exec). Kosong = mode uji, tidak ada yang tersimpan.
+  ENDPOINT: "",
+  KANAL_HASIL: "grup tempat Anda menerima link ini",
+  TANGGAL_HASIL: "akhir periode survei",
+  // GANTI dengan item skala stres tervalidasi versi Indonesia, beserta label skalanya.
+  STRES_INSTRUKSI: "Selama periode yang Anda pilih, seberapa sering Anda merasakan hal berikut?",
+  STRES_ITEMS: [
+    "[GANTI] Item skala stres 1",
+    "[GANTI] Item skala stres 2",
+    "[GANTI] Item skala stres 3",
+    "[GANTI] Item skala stres 4"
+  ],
+  STRES_SKALA: [[0,"Tidak pernah"],[1,"Hampir tidak pernah"],[2,"Kadang-kadang"],[3,"Cukup sering"],[4,"Sangat sering"]],
+  VERSI: "v1"
+};
+/* ============================================================ */
+
+const SETUJU = [[1,"Sangat tidak setuju"],[2,"Tidak setuju"],[3,"Netral"],[4,"Setuju"],[5,"Sangat setuju"]];
+const FREK   = [[1,"Tidak pernah"],[2,"Jarang"],[3,"Kadang-kadang"],[4,"Sering"],[5,"Sangat sering"]];
+
+const PAGES = [
+  { title:"Sebelum mulai", items:[
+    {type:"choice", id:"q1", title:"Apakah saat ini Anda bekerja penuh waktu sebagai karyawan?", help:"Bukan freelance, magang, atau paruh waktu.", opts:["Ya","Tidak"], cols:2}
+  ]},
+  { kicker:"Bagian 1–2", title:"Konteks dan pekerjaan rutin", sub:"Pekerjaan rutin: pekerjaan berulang yang jalannya sudah pakem.", items:[
+    {type:"number", id:"q2", title:"Rata-rata, berapa jam Anda bekerja dalam sehari?", help:"Isi angka saja, misalnya 8.", min:1, max:16},
+    {type:"choice", id:"q3", title:"Kondisi kerja yang Anda ceritakan di survei ini mencakup berapa lama terakhir?", help:"Jawab semua pertanyaan berikutnya berdasarkan periode ini.", opts:["1 sampai 3 bulan terakhir","Lebih dari 3 sampai 6 bulan terakhir","Lebih dari 6 bulan sampai 1 tahun terakhir"]},
+    {type:"choice", id:"q4", title:"Kira-kira, berapa porsi waktu kerja Anda untuk pekerjaan rutin dibanding improvement?", help:"Pilih yang paling mendekati (rutin : improvement).", cols:3,
+      opts:["10 : 90","20 : 80","30 : 70","40 : 60","50 : 50","60 : 40","70 : 30","80 : 20","90 : 10"]},
+    {type:"grid", id:"q5", title:"Seberapa setuju Anda dengan pernyataan berikut?", scale:SETUJU, rows:[
+      "Pekerjaan saya didominasi tugas yang berulang.",
+      "Saya bisa menebak sebagian besar isi hari kerja saya sejak pagi.",
+      "Kemampuan terbaik saya jarang terpakai di pekerjaan ini.",
+      "Saya sering bekerja dalam mode otomatis tanpa banyak berpikir.",
+      "Tugas saya bervariasi dari hari ke hari.",
+      "Saya sering menghadapi masalah baru yang belum pernah saya tangani."
+    ]}
+  ]},
+  { kicker:"Bagian 3", title:"Tuntutan improvement", sub:"Improvement: memperbaiki cara kerja atau proses kerja, atau menghadirkan inovasi.", items:[
+    {type:"grid", id:"q6", title:"Selama periode yang Anda pilih, seberapa sering Anda mengalami hal berikut?", scale:FREK, rows:[
+      "Atasan meminta saya memberi ide perbaikan kerja.",
+      "Saya harus mencapai target improvement yang ditetapkan.",
+      "Saya harus menyelesaikan improvement sesuai tenggat waktu.",
+      "Saya diminta melaporkan kemajuan improvement.",
+      "Saya mengerjakan improvement di luar jam kerja resmi.",
+      "Permintaan perbaikan datang silih berganti sebelum yang sebelumnya selesai."
+    ]},
+    {type:"grid", id:"q7", title:"Seberapa setuju Anda dengan pernyataan berikut tentang kegiatan improvement?", scale:SETUJU, rows:[
+      "Kegiatan improvement membuat saya belajar hal baru.",
+      "Kegiatan improvement terasa seperti beban tambahan di atas pekerjaan rutin.",
+      "Saya punya waktu di jam kerja untuk mengerjakan improvement.",
+      "Saya punya kemampuan yang cukup untuk menjalankan improvement.",
+      "Saya khawatir dinilai buruk jika ide improvement saya tidak berhasil."
+    ]}
+  ]},
+  { kicker:"Bagian 4", title:"Dukungan atasan dan apresiasi", items:[
+    {type:"grid", id:"q8", title:"Seberapa setuju Anda dengan pernyataan tentang atasan langsung Anda?", scale:SETUJU, rows:[
+      "Atasan saya menjelaskan alasan di balik improvement yang diminta.",
+      "Atasan saya melibatkan saya dalam memilih improvement yang dikerjakan.",
+      "Saya diberi waktu khusus untuk menjalankan improvement.",
+      "Untuk memastikan Anda membaca, pilih \"Setuju\" (4) pada baris ini.",
+      "Ketika ide saya belum berhasil, atasan memperlakukannya sebagai bahan belajar.",
+      "Upaya improvement saya diapresiasi.",
+      "Hasil improvement yang saya kerjakan benar-benar dipakai."
+    ]}
+  ]},
+  { kicker:"Bagian 5", title:"Stres dan pemulihan", items:[
+    {type:"grid", id:"q9", title:CONFIG.STRES_INSTRUKSI, scale:CONFIG.STRES_SKALA, rows:CONFIG.STRES_ITEMS},
+    {type:"grid", id:"q10", title:"Selama periode yang sama, seberapa sering Anda mengalami hal berikut?", scale:FREK, rows:[
+      "Saya sulit benar-benar bersantai setelah jam kerja.",
+      "Saya masih memikirkan pekerjaan saat sedang tidak bekerja."
+    ]}
+  ]},
+  { kicker:"Bagian 6", title:"Isu terkini", items:[
+    {type:"grid", id:"q11", title:"Seberapa setuju Anda dengan pernyataan berikut?", scale:SETUJU, rows:[
+      "Ekspektasi output saya naik sejak AI dipakai di pekerjaan saya.",
+      "Saya merasa harus memakai AI agar target tercapai.",
+      "Saya khawatir kehilangan pekerjaan jika tidak memenuhi target perbaikan.",
+      "Saya bertahan di pekerjaan ini terutama karena sulit mencari yang lain."
+    ]}
+  ]},
+  { kicker:"Bagian 7", title:"Tebak dulu", items:[
+    {type:"choice", id:"q12", title:"Menurut Anda, mana yang paling melelahkan di pekerjaan Anda?", help:"Kami akan membandingkan tebakan responden dengan pola data saat hasil dibagikan.",
+      opts:["Pekerjaan yang berulang dan itu-itu saja","Masalah baru yang terus datang","Tuntutan improvement-nya","Tidak ada yang melelahkan"]},
+    {type:"text", id:"q13", optional:true, title:"Kalau atasan Anda bisa mengubah satu hal agar pekerjaan Anda terasa lebih bermakna dan tidak melelahkan, apa itu? (opsional)", help:"Tanpa menyebut nama orang."}
+  ]},
+  { kicker:"Bagian 8", title:"Latar belakang", sub:"Hampir selesai. Data ini hanya dipakai untuk melihat pola per kelompok.", items:[
+    {type:"select", id:"q14", title:"Berapa usia Anda?", opts:["18-24","25-29","30-39","40-49","50-70"]},
+    {type:"choice", id:"q15", title:"Apa gender Anda?", cols:2, opts:["Laki-laki","Perempuan","Lainnya","Memilih tidak menjawab"]},
+    {type:"choice", id:"q16", title:"Berapa total pengalaman kerja Anda?", opts:["Kurang dari 5 tahun","5 sampai kurang dari 10 tahun","10 sampai kurang dari 15 tahun","15 sampai kurang dari 25 tahun","25 sampai 30 tahun","Lebih dari 30 tahun"]},
+    {type:"choice", id:"q17", title:"Sudah berapa lama Anda bekerja di perusahaan saat ini?", opts:["Kurang dari 1 tahun","1 sampai 3 tahun","Lebih dari 3 sampai 5 tahun","Lebih dari 5 sampai 10 tahun","Lebih dari 10 tahun"]},
+    {type:"choice", id:"q18", title:"Apa tingkat jabatan Anda saat ini?", opts:["Entry Level / Staf / Operator","Supervisor / Penyelia / Team Leader / Foreman","Manager / Asisten Manager / Kepala Bagian","Executive Management / Owner","Lainnya"]},
+    {type:"select", id:"q19", title:"Di sektor industri apa Anda bekerja?", opts:["Manufaktur","Perbankan dan keuangan","Asuransi","Telekomunikasi dan teknologi informasi","Ritel dan FMCG","Energi dan pertambangan","Kesehatan dan farmasi","Pendidikan","Pemerintahan atau BUMN","Logistik dan transportasi","Jasa profesional atau konsultan","Media dan kreatif","Lainnya"]},
+    {type:"choice", id:"q20", title:"Bagaimana pola kerja Anda saat ini?", cols:3, opts:["WFO","Hybrid","WFH"]},
+    {type:"choice", id:"q21", title:"Rata-rata, berapa jam lembur Anda per minggu?", cols:2, opts:["Tidak pernah lembur","Kurang dari 5 jam","5 sampai 10 jam","Lebih dari 10 jam"]},
+    {type:"choice", id:"q22", title:"Apakah di unit Anda ada program improvement formal (misalnya kaizen, OKR perbaikan, atau inisiatif AI)?", cols:3, opts:["Ya","Tidak","Tidak tahu"]}
+  ]}
+];
+
+const ZONES = {
+  autopilot:{name:"Zona Autopilot", color:"var(--z-auto)", desc:"Pekerjaan Anda cenderung rutin dan jarang dituntut berbenah. Stabil dan bisa diprediksi, tapi bisa membuat kemampuan terasa kurang terpakai."},
+  treadmill:{name:"Zona Treadmill", color:"var(--z-tread)", desc:"Pekerjaan Anda cenderung rutin, tapi tuntutan improvement-nya juga tinggi. Ini zona yang kami duga paling melelahkan. Datanya nanti yang akan menjawab."},
+  sepi:{name:"Zona Sepi", color:"var(--z-sepi)", desc:"Pekerjaan Anda cukup variatif, tapi tuntutan untuk berbenah rendah. Ada ruang gerak, meski dorongan untuk berkembang tidak banyak."},
+  tumbuh:{name:"Zona Tumbuh", color:"var(--z-tumbuh)", desc:"Pekerjaan Anda variatif dan Anda juga dituntut berkembang. Terasa menantang atau membebani sering bergantung pada dukungan yang Anda dapat."}
+};
+
+/* ================= RENDER ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let page = 0, startedAt = null, lastPayload = null;
+
+function renderItem(it){
+  const help = it.help ? `<p class="q-help">${esc(it.help)}</p>` : "";
+  let body = "";
+  if (it.type === "choice"){
+    body = `<div class="opts ${it.cols?'cols-'+it.cols:''}">` + it.opts.map((o,i)=>
+      `<div class="opt"><input type="radio" id="${it.id}_${i}" name="${it.id}" value="${esc(o)}"><label for="${it.id}_${i}">${esc(o)}</label></div>`).join("") + `</div>`;
+  } else if (it.type === "select"){
+    body = `<select name="${it.id}" id="${it.id}"><option value="">Pilih…</option>` + it.opts.map(o=>`<option>${esc(o)}</option>`).join("") + `</select>`;
+  } else if (it.type === "number"){
+    body = `<input type="number" inputmode="numeric" name="${it.id}" id="${it.id}" min="${it.min}" max="${it.max}" placeholder="misalnya 8">`;
+  } else if (it.type === "text"){
+    body = `<textarea name="${it.id}" id="${it.id}" maxlength="1000" placeholder="Tulis singkat saja"></textarea>`;
+  } else if (it.type === "grid"){
+    const n = it.scale.length;
+    body = it.rows.map((r,ri)=>{
+      const name = `${it.id}_${ri+1}`;
+      return `<div class="grid-row" data-name="${name}"><p class="row-text">${esc(r)}</p>
+        <div class="opts scale" style="grid-template-columns:repeat(${n},1fr)">` +
+        it.scale.map(([v,l])=>`<div class="opt"><input type="radio" id="${name}_${v}" name="${name}" value="${v}" aria-label="${esc(l)}"><label for="${name}_${v}"><b>${v}</b><small>${esc(l)}</small></label></div>`).join("") +
+        `</div><div class="scale-ends"><span>${esc(it.scale[0][1])}</span><span>${esc(it.scale[n-1][1])}</span></div></div>`;
+    }).join("");
+  }
+  const err = it.type === "grid" ? "Masih ada pernyataan yang belum dijawab." : (it.type==="number" ? `Isi angka ${it.min} sampai ${it.max}.` : "Pertanyaan ini perlu dijawab.");
+  return `<div class="q" data-q="${it.id}"><p class="q-title">${esc(it.title)}</p>${help}${body}<p class="q-err">${err}</p></div>`;
+}
+
+function renderPages(){
+  $("#pages").innerHTML = PAGES.map((p,i)=>`
+    <section class="page hidden" data-page="${i}">
+      ${p.kicker?`<div class="kicker">${esc(p.kicker)}</div>`:""}
+      <h2>${esc(p.title)}</h2>
+      ${p.sub?`<p class="sub">${esc(p.sub)}</p>`:""}
+      ${p.items.map(renderItem).join("")}
+    </section>`).join("");
+}
+
+function show(id){
+  ["#intro","#survey","#ineligible","#result","#failed"].forEach(s=>$(s).classList.toggle("hidden", s!==id));
+  $("#nav").classList.toggle("hidden", id!=="#survey");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function goPage(i){
+  page = i;
+  document.querySelectorAll(".page").forEach(el=>el.classList.toggle("hidden", +el.dataset.page!==i));
+  $("#bar").style.width = Math.round(i/PAGES.length*100)+"%";
+  $("#stepLabel").textContent = `${i+1} / ${PAGES.length}`;
+  $("#backBtn").classList.toggle("hidden", i===0);
+  $("#nextBtn").textContent = i===PAGES.length-1 ? "Kirim jawaban" : "Lanjut";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ================= VALIDASI ================= */
+const form = $("#survey");
+function val(name){ const el = form.elements[name]; if(!el) return ""; return (el.value ?? "").trim(); }
+
+function validatePage(i){
+  let firstBad = null;
+  PAGES[i].items.forEach(it=>{
+    const box = form.querySelector(`.q[data-q="${it.id}"]`);
+    let ok = true;
+    if (it.optional) ok = true;
+    else if (it.type === "grid"){
+      box.querySelectorAll(".grid-row").forEach(row=>{
+        const filled = !!val(row.dataset.name);
+        row.classList.toggle("err", !filled);
+        if(!filled) ok = false;
+      });
+    } else if (it.type === "number"){
+      const v = Number(val(it.id));
+      ok = val(it.id)!=="" && Number.isFinite(v) && v>=it.min && v<=it.max;
+    } else ok = !!val(it.id);
+    box.classList.toggle("err", !ok);
+    if(!ok && !firstBad) firstBad = box;
+  });
+  if (firstBad) firstBad.scrollIntoView({behavior:"smooth", block:"center"});
+  return !firstBad;
+}
+
+form.addEventListener("change", e=>{
+  const row = e.target.closest(".grid-row"); if(row) row.classList.remove("err");
+  const box = e.target.closest(".q");
+  if (box && box.classList.contains("err")){
+    const stillBad = box.querySelector(".grid-row.err");
+    if(!stillBad) box.classList.remove("err");
+  }
+});
+
+/* ================= DATA ================= */
+function collect(){
+  const data = {versi: CONFIG.VERSI};
+  PAGES.forEach(p=>p.items.forEach(it=>{
+    if (it.type === "grid") it.rows.forEach((_,ri)=>{ const n=`${it.id}_${ri+1}`; data[n] = val(n)===""?"":Number(val(n)); });
+    else if (it.type === "number") data[it.id] = Number(val(it.id));
+    else data[it.id] = val(it.id);
+  }));
+  const mean = a => a.reduce((s,x)=>s+x,0)/a.length;
+  const rutin = mean([data.q5_1, data.q5_2, data.q5_3, data.q5_4, 6 - data.q5_5]);
+  const tuntutan = mean([1,2,3,4,5,6].map(k=>data["q6_"+k]));
+  data.skor_rutin = +rutin.toFixed(2);
+  data.skor_tuntutan = +tuntutan.toFixed(2);
+  data.zona = rutin > 3 ? (tuntutan > 3 ? "treadmill" : "autopilot") : (tuntutan > 3 ? "tumbuh" : "sepi");
+  data.lolos_cek_perhatian = data.q8_4 === 4 ? "ya" : "tidak";
+  data.durasi_detik = startedAt ? Math.round((Date.now()-startedAt)/1000) : "";
+  data.website = val("website");
+  return data;
+}
+
+function demoMode(){ return !/^https:\/\/script\.google\.com\/.+\/exec$/.test(CONFIG.ENDPOINT); }
+
+async function send(payload){
+  if (demoMode()){ console.info("Mode uji, data tidak dikirim:", payload); return; }
+  await fetch(CONFIG.ENDPOINT, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload)});
+}
+
+async function submit(){
+  const btn = $("#nextBtn");
+  btn.disabled = true; btn.textContent = "Mengirim…";
+  lastPayload = lastPayload || Object.assign({_type:"response"}, collect());
+  try {
+    await send(lastPayload);
+    showResult(lastPayload);
+  } catch(e){
+    show("#failed");
+  } finally {
+    btn.disabled = false; btn.textContent = "Kirim jawaban";
+  }
+}
+
+function showResult(d){
+  const z = ZONES[d.zona];
+  $("#zoneName").textContent = z.name;
+  $("#zoneName").style.color = z.color;
+  $("#zoneDesc").textContent = z.desc;
+  $("#guessEcho").textContent = d.q12.toLowerCase();
+  document.querySelectorAll(".quad").forEach(q=>q.classList.toggle("on", q.dataset.z===d.zona));
+  show("#result");
+  $("#bar").style.width = "100%"; $("#stepLabel").textContent = "Selesai";
+  if (demoMode()) document.querySelector("#result .kicker").textContent = "Mode uji: jawaban tidak tersimpan";
+  const pct = v => (6 + (v-1)/4*88).toFixed(1)+"%";
+  setTimeout(()=>{ $("#dot").style.left = pct(d.skor_rutin); $("#dot").style.bottom = pct(d.skor_tuntutan); }, 250);
+}
+
+/* ================= EVENT ================= */
+$("#startBtn").addEventListener("click", ()=>{ startedAt = Date.now(); show("#survey"); goPage(0); });
+$("#backBtn").addEventListener("click", ()=>{ if(page>0) goPage(page-1); });
+$("#nextBtn").addEventListener("click", ()=>{
+  if (!validatePage(page)) return;
+  if (page===0 && val("q1")==="Tidak"){ show("#ineligible"); $("#bar").style.width="100%"; return; }
+  if (page < PAGES.length-1) goPage(page+1); else submit();
+});
+$("#retryBtn").addEventListener("click", ()=>{ show("#survey"); submit(); });
+
+const shareUrl = location.origin + location.pathname;
+$("#waShare").href = "https://wa.me/?text=" + encodeURIComponent("Kerja rutin, tapi disuruh improve terus? Saya baru isi survei anonim 5 menit ini dan langsung tahu zona kerja saya. Anda di zona mana? " + shareUrl);
+$("#copyLink").addEventListener("click", async ()=>{
+  try { await navigator.clipboard.writeText(shareUrl); $("#copyLink").textContent = "Tersalin!"; }
+  catch(e){ prompt("Salin link ini:", shareUrl); }
+});
+$("#emailBtn").addEventListener("click", async ()=>{
+  const em = $("#emailInput").value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ $("#emailInput").focus(); $("#emailInput").style.borderColor="var(--warn)"; return; }
+  $("#emailBtn").disabled = true;
+  try { await send({_type:"email", email: em, website: val("website")}); $("#emailOk").classList.remove("hidden"); $("#emailBtn").classList.add("hidden"); $("#emailInput").disabled = true; }
+  catch(e){ $("#emailBtn").disabled = false; $("#emailBtn").textContent = "Gagal, coba lagi"; }
+});
+
+document.querySelectorAll(".cfg-kanal").forEach(el=>el.textContent = CONFIG.KANAL_HASIL);
+document.querySelectorAll(".cfg-tanggal").forEach(el=>el.textContent = CONFIG.TANGGAL_HASIL);
+if (demoMode()) $("#demoBanner").classList.remove("hidden");
+renderPages();
+$("#stepLabel").textContent = "";
+</script>
+</body>
+</html>
