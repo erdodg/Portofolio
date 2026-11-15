@@ -6,7 +6,7 @@ Survei anonim interaktif (±5 menit) untuk tugas Leadership and Organizational B
 - Penyimpanan: Supabase (tabel `responses` dan `emails`, akses publik hanya INSERT lewat RLS).
 
 ## Sebelum disebar
-- Ganti `CONFIG.STRES_ITEMS` dan `CONFIG.STRES_SKALA` dengan skala stres tervalidasi versi Indonesia.
+- Skala stres (q9) memakai adaptasi PSS-4 (Cohen dkk., 1983) dengan terjemahan sementara dan periode disesuaikan. Cari versi Indonesia tervalidasi dan izin pakainya. Item q9_2 dan q9_3 berbunyi positif: balik skor (4 - jawaban) sebelum dijumlahkan.
 - Isi `CONFIG.KANAL_HASIL` dan `CONFIG.TANGGAL_HASIL`.
 - Pilot ke beberapa orang dan ukur durasinya.
 
