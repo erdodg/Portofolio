@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Riset Kondisi Kerja · Kelompok 5 MBA UGM</title>
+<meta name="description" content="Monotoni kerja, tuntutan improvement, dan stres karyawan. Presentasi Kelompok 5, Leadership and Organizational Behavior, MBA UGM.">
+<style>
+  :root{--navy:#1D203D;--cream:#FAF6EF;--coral:#FA684C;--sun:#FFBE50;--teal:#119E98;--vio:#7861E9;--line:#CED6E2}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#12142a;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:56px 24px 72px;pointer-events:none}
+  #frame{position:relative;aspect-ratio:16/9;width:min(100%,calc((100vh - 128px)*16/9));background:var(--cream);border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45);pointer-events:auto}
+  .slide{position:absolute;inset:0;opacity:0;transition:opacity .45s ease,transform .6s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+  .slide.on{opacity:1;transform:none;pointer-events:auto}
+  .slide.from-right{transform:translateX(6%)}
+  .slide.from-left{transform:translateX(-6%)}
+  .slide.out-left{opacity:0;transform:translateX(-6%)}
+  .slide.out-right{opacity:0;transform:translateX(6%)}
+  .slide svg{width:100%;height:100%;display:block}
+  .slide svg .el{opacity:0;transform:translateY(7px);transform-box:fill-box;transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+  .slide.built svg .el{opacity:1;transform:none}
+  .slide.instant svg .el{transition:none!important;opacity:1;transform:none}
+  /* top bar */
+  #top{z-index:5;position:fixed;top:0;left:0;right:0;height:48px;display:flex;align-items:center;gap:14px;padding:0 20px;font-size:13px;color:var(--line)}
+  #top b{color:#fff;letter-spacing:.06em}
+  .dots{display:flex;gap:4px;margin-right:4px}.dots i{width:12px;height:4px;border-radius:2px;display:block}
+  #top .sp{flex:1}
+  #progress{position:fixed;left:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--coral),var(--sun),var(--teal),var(--vio));transition:width .4s ease}
+  /* controls */
+  #ctrl{z-index:5;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px}
+  button{font:inherit;border:0;cursor:pointer;border-radius:999px;background:#2a2e55;color:#fff;height:40px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;transition:background .2s,transform .1s}
+  button:hover{background:#3a3f72}button:active{transform:scale(.96)}
+  button:disabled{opacity:.35;cursor:default}
+  #next{background:var(--coral)}#next:hover{background:#ff7c62}
+  #count{min-width:72px;text-align:center;font-variant-numeric:tabular-nums;color:var(--line);font-size:14px}
+  .ghost{background:transparent;border:1px solid #3a3f72;height:32px;padding:0 12px;font-size:12px;color:var(--line)}
+  /* side arrows */
+  .edge{z-index:5;position:fixed;top:50%;transform:translateY(-50%);width:44px;height:64px;border-radius:12px;background:rgba(255,255,255,.06);font-size:26px;padding:0;justify-content:center}
+  #eprev{left:10px}#enext{right:10px}
+  /* overview */
+  #ov{position:fixed;inset:0;background:rgba(14,16,36,.97);display:none;overflow:auto;padding:70px 32px 40px;z-index:10}
+  #ov.show{display:block}
+  #ov h2{margin:0 0 18px;font-size:18px;color:#fff}
+  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+  #grid a{display:block;color:var(--line);text-decoration:none;font-size:12px}
+  #grid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:2px solid transparent;transition:border-color .2s,transform .2s;background:#222}
+  #grid a:hover img{border-color:var(--sun);transform:translateY(-2px)}
+  #grid a.cur img{border-color:var(--coral)}
+  #help{position:fixed;right:20px;bottom:18px;font-size:11px;color:#6f7398}
+  @media (max-width:700px){#stage{padding:52px 6px 76px}.edge,#help,#top .hide-sm{display:none}button{height:38px;padding:0 13px}}
+  @media (prefers-reduced-motion:reduce){.slide,.slide svg .el{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="top">
+  <span class="dots"><i style="background:var(--coral)"></i><i style="background:var(--sun)"></i><i style="background:var(--teal)"></i><i style="background:var(--vio)"></i></span>
+  <b>MINI RISET KONDISI KERJA</b><span class="hide-sm">Kelompok 5 · MBA UGM</span>
+  <span class="sp"></span>
+  <button class="ghost" id="bov" title="Semua slide (G)">▦ Semua slide</button>
+  <button class="ghost" id="bfs" title="Layar penuh (F)">⛶ Layar penuh</button>
+</div>
+<div id="stage"><div id="frame" aria-live="polite"></div></div>
+<button class="edge" id="eprev" aria-label="Slide sebelumnya">‹</button>
+<button class="edge" id="enext" aria-label="Slide berikutnya">›</button>
+<div id="ctrl">
+  <button id="prev" aria-label="Slide sebelumnya">← Back</button>
+  <span id="count">1 / 21</span>
+  <button id="next" aria-label="Slide berikutnya">Next →</button>
+</div>
+<div id="help">← → / spasi · G semua slide · F layar penuh</div>
+<div id="progress"></div>
+<div id="ov"><h2>Semua slide</h2><div id="grid"></div></div>
+<script>
+const N=21, pad=n=>String(n).padStart(2,'0');
+const frame=document.getElementById('frame'), cache={}, nodes={};
+let cur=0, busy=false;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function load(i){
+  if(cache[i]) return cache[i];
+  return cache[i]=fetch('slides/'+pad(i+1)+'.svg').then(r=>r.text()).then(t=>{
+    const d=document.createElement('div'); d.className='slide'; d.innerHTML=t;
+    const svg=d.querySelector('svg'); svg.removeAttribute('width'); svg.removeAttribute('height');
+    svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+    svg.setAttribute('role','img'); svg.setAttribute('aria-label','Slide '+(i+1));
+    // unique ids per slide so glyph/clip defs never collide
+    const p='s'+i+'-';
+    svg.querySelectorAll('[id]').forEach(e=>e.id=p+e.id);
+    svg.querySelectorAll('*').forEach(e=>{
+      for(const a of ['href','xlink:href','clip-path','mask','fill','stroke','filter']){
+        const v=e.getAttribute(a); if(!v) continue;
+        if(a.endsWith('href')&&v[0]==='#') e.setAttribute(a,'#'+p+v.slice(1));
+        else if(v.includes('url(#')) e.setAttribute(a,v.replace(/url\(#/g,'url(#'+p));
+      }
+    });
+    frame.appendChild(d); nodes[i]=d; d._prepared=false; return d;
+  });
+}
+function prepare(d){
+  if(d._prepared) return; d._prepared=true;
+  const svg=d.querySelector('svg'), vb=svg.viewBox.baseVal, W=vb.width, H=vb.height;
+  const kids=[...svg.children].filter(c=>c.tagName!=='defs');
+  kids.forEach((c0,k)=>{ let c=c0;
+    const w=document.createElementNS('http://www.w3.org/2000/svg','g');
+    w.setAttribute('class','el'); c.parentNode.insertBefore(w,c); w.appendChild(c); c=w;
+    let b; try{b=w.getBBox()}catch(e){b={x:0,y:0,width:W,height:H}}
+    const big=b.width*b.height>W*H*0.45;
+    const delay=big?0:Math.min(1.25,0.08+(b.y/H)*0.95+(b.x/W)*0.25);
+    c.style.transitionDelay=delay.toFixed(2)+'s';
+  });
+}
+async function go(i,dir){
+  if(i<0||i>=N||busy&&i===cur) return;
+  busy=true;
+  const d=await load(i);
+  const old=nodes[cur];
+  if(old && old!==d){
+    old.classList.remove('on','built');
+    old.classList.add(dir>0?'out-left':'out-right');
+    setTimeout(()=>old.classList.remove('out-left','out-right'),600);
+  }
+  prepare(d);
+  d.classList.remove('built','instant','from-left','from-right','out-left','out-right');
+  if(reduce) d.classList.add('instant');
+  else if(dir) d.classList.add(dir>0?'from-right':'from-left');
+  void d.offsetWidth;
+  d.classList.add('on'); d.classList.remove('from-left','from-right');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('built')));
+  cur=i; ui(); history.replaceState(null,'','#'+(i+1));
+  [i+1,i-1,i+2].forEach(k=>{if(k>=0&&k<N) load(k)});
+  busy=false;
+}
+function ui(){
+  document.getElementById('count').textContent=(cur+1)+' / '+N;
+  document.getElementById('progress').style.width=((cur+1)/N*100)+'%';
+  ['prev','eprev'].forEach(id=>document.getElementById(id).disabled=cur===0);
+  ['next','enext'].forEach(id=>document.getElementById(id).disabled=cur===N-1);
+  document.querySelectorAll('#grid a').forEach((a,k)=>a.classList.toggle('cur',k===cur));
+}
+const next=()=>go(cur+1,1), prev=()=>go(cur-1,-1);
+document.getElementById('next').onclick=next; document.getElementById('enext').onclick=next;
+document.getElementById('prev').onclick=prev; document.getElementById('eprev').onclick=prev;
+const ov=document.getElementById('ov');
+const toggleOv=()=>ov.classList.toggle('show');
+document.getElementById('bov').onclick=toggleOv;
+const fs=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+document.getElementById('bfs').onclick=fs;
+const grid=document.getElementById('grid');
+for(let k=0;k<N;k++){const a=document.createElement('a');a.href='#'+(k+1);
+  a.innerHTML='<img loading="lazy" src="thumbs/'+pad(k+1)+'.jpg" alt="Slide '+(k+1)+'"><div>Slide '+(k+1)+'</div>';
+  a.onclick=e=>{e.preventDefault();ov.classList.remove('show');go(k,k>cur?1:-1)};grid.appendChild(a);}
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='Home') go(0,-1); else if(e.key==='End') go(N-1,1);
+  else if(e.key==='g'||e.key==='G') toggleOv(); else if(e.key==='f'||e.key==='F') fs();
+  else if(e.key==='Escape') ov.classList.remove('show');
+});
+let tx=null; frame.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+frame.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>40)(dx<0?next:prev)();tx=null});
+frame.addEventListener('click',e=>{const r=frame.getBoundingClientRect();(e.clientX-r.left>r.width*0.3?next:prev)()});
+const start=Math.min(N,Math.max(1,parseInt(location.hash.slice(1))||1))-1;
+go(start,0);
+</script>
+</body>
+</html>
