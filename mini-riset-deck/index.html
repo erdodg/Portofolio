@@ -21,6 +21,15 @@
   .slide svg .el{opacity:0;transform:translateY(7px);transform-box:fill-box;transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
   .slide.built svg .el{opacity:1;transform:none}
   .slide.instant svg .el{transition:none!important;opacity:1;transform:none}
+
+  .slide svg .el.st{opacity:0!important;transform:translateY(14px)!important;transition:opacity .55s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+  .slide svg .el.st.show{opacity:1!important;transform:none!important}
+  .slide svg .el.bar{opacity:1;transform:scale(1,0);transition:transform 1s cubic-bezier(.25,.8,.25,1)}
+  .slide svg .el.bar.h{transform:scale(0,1)}
+  .slide.built svg .el.bar{transform:none}
+  .slide svg .el.late{transition-duration:.5s}
+  .slide.instant svg .el.st:not(.show){opacity:0!important}
+  #steps{display:inline-flex;gap:4px;margin-left:2px}#steps i{width:7px;height:7px;border-radius:50%;background:#3a3f72;display:block;transition:background .2s}#steps i.on{background:var(--sun)}
   /* top bar */
   #top{z-index:5;position:fixed;top:0;left:0;right:0;height:48px;display:flex;align-items:center;gap:14px;padding:0 20px;font-size:13px;color:var(--line)}
   #top b{color:#fff;letter-spacing:.06em}
@@ -65,26 +74,28 @@
 <button class="edge" id="enext" aria-label="Slide berikutnya">›</button>
 <div id="ctrl">
   <button id="prev" aria-label="Slide sebelumnya">← Back</button>
-  <span id="count">1 / 21</span>
+  <span id="count">1 / 21</span><span id="steps"></span>
   <button id="next" aria-label="Slide berikutnya">Next →</button>
 </div>
-<div id="help">← → / spasi · G semua slide · F layar penuh</div>
+<div id="help">← → / spasi (per langkah) · G semua slide · F layar penuh</div>
 <div id="progress"></div>
 <div id="ov"><h2>Semua slide</h2><div id="grid"></div></div>
 <script>
 const N=21, pad=n=>String(n).padStart(2,'0');
 const frame=document.getElementById('frame'), cache={}, nodes={};
-let cur=0, busy=false;
+let cur=0, step=0, META={};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const metaP=fetch('meta.json').then(r=>r.json()).then(m=>META=m).catch(()=>{});
+const SVGNS='http://www.w3.org/2000/svg';
+const nSteps=i=>((META[i+1]||{}).steps||[]).length;
 
 function load(i){
   if(cache[i]) return cache[i];
-  return cache[i]=fetch('slides/'+pad(i+1)+'.svg').then(r=>r.text()).then(t=>{
+  return cache[i]=Promise.all([fetch('slides/'+pad(i+1)+'.svg').then(r=>r.text()),metaP]).then(([t])=>{
     const d=document.createElement('div'); d.className='slide'; d.innerHTML=t;
     const svg=d.querySelector('svg'); svg.removeAttribute('width'); svg.removeAttribute('height');
     svg.setAttribute('preserveAspectRatio','xMidYMid meet');
     svg.setAttribute('role','img'); svg.setAttribute('aria-label','Slide '+(i+1));
-    // unique ids per slide so glyph/clip defs never collide
     const p='s'+i+'-';
     svg.querySelectorAll('[id]').forEach(e=>e.id=p+e.id);
     svg.querySelectorAll('*').forEach(e=>{
@@ -94,25 +105,70 @@ function load(i){
         else if(v.includes('url(#')) e.setAttribute(a,v.replace(/url\(#/g,'url(#'+p));
       }
     });
-    frame.appendChild(d); nodes[i]=d; d._prepared=false; return d;
+    frame.appendChild(d); nodes[i]=d; d._i=i; return d;
   });
 }
+const inside=(b,r,t=2)=>b.x>=r[0]-t&&b.y>=r[1]-t&&b.x+b.width<=r[2]+t&&b.y+b.height<=r[3]+t;
 function prepare(d){
   if(d._prepared) return; d._prepared=true;
-  const svg=d.querySelector('svg'), vb=svg.viewBox.baseVal, W=vb.width, H=vb.height;
+  const m=META[d._i+1]||{}, svg=d.querySelector('svg'), vb=svg.viewBox.baseVal, W=vb.width, H=vb.height;
   const kids=[...svg.children].filter(c=>c.tagName!=='defs');
-  kids.forEach((c0,k)=>{ let c=c0;
-    const w=document.createElementNS('http://www.w3.org/2000/svg','g');
-    w.setAttribute('class','el'); c.parentNode.insertBefore(w,c); w.appendChild(c); c=w;
+  let barIdx=0;
+  kids.forEach(c=>{
+    const w=document.createElementNS(SVGNS,'g'); w.setAttribute('class','el');
+    c.parentNode.insertBefore(w,c); w.appendChild(c);
     let b; try{b=w.getBBox()}catch(e){b={x:0,y:0,width:W,height:H}}
-    const big=b.width*b.height>W*H*0.45;
-    const delay=big?0:Math.min(1.25,0.08+(b.y/H)*0.95+(b.x/W)*0.25);
-    c.style.transitionDelay=delay.toFixed(2)+'s';
+    const big=b.width*b.height>W*H*0.45, isText=!!w.querySelector('use');
+    let delay=big?0:Math.min(1.25,0.08+(b.y/H)*0.95+(b.x/W)*0.25);
+    // flow steps
+    (m.steps||[]).some((r,k)=>{ if(!big&&inside(b,r)){w.classList.add('st');w.dataset.step=k+1;
+      delay=Math.min(.5,((b.x-r[0])/(r[2]-r[0]))*.3+((b.y-r[1])/(r[3]-r[1]))*.25); return true} });
+    if(!w.classList.contains('st') && !big && b.height<120 && b.width<300){
+      let k=0; (m.steps||[]).forEach((r,j)=>{ if(b.x<r[2]&&b.x+b.width>r[0]&&b.y<r[3]&&b.y+b.height>r[1]) k=j+1; });
+      if(k){w.classList.add('st'); w.dataset.step=k; delay=.15;}
+    }
+    // charts
+    (m.charts||[]).some(r=>{ if(big||!inside(b,r)) return false;
+      const ra=(r[2]-r[0])*(r[3]-r[1]);
+      if(isText){w.classList.add('late'); delay=1.15+((r[4]==='col')?(b.x-r[0])/(r[2]-r[0]):(b.y-r[1])/(r[3]-r[1]))*.5;}
+      else if(Math.min(b.width,b.height)>2.5 && b.width*b.height<ra*.5){
+        w.classList.add('bar'); if(r[4]==='bar') w.classList.add('h');
+        w.style.transformBox='fill-box'; w.style.transformOrigin=r[4]==='bar'?'left center':'center bottom';
+        delay=.25+(barIdx++)*.09;
+      }
+      return true; });
+    w.style.transitionDelay=delay.toFixed(2)+'s';
+  });
+  // numbers: hide original glyphs, add counting text
+  d._nums=(m.nums||[]).map(n=>{
+    svg.querySelectorAll('use').forEach(u=>{const x=+u.getAttribute('x'),y=+u.getAttribute('y');
+      if(x>=n.bb[0]-1&&x<=n.bb[2]&&Math.abs(y-n.o[1])<1.5) u.style.visibility='hidden';});
+    const t=document.createElementNS(SVGNS,'text');
+    t.setAttribute('x',n.o[0]); t.setAttribute('y',n.o[1]); t.setAttribute('fill',n.c);
+    t.setAttribute('font-size',n.sz); t.setAttribute('font-family','Arial, "Liberation Sans", Helvetica, sans-serif');
+    if(n.b) t.setAttribute('font-weight','bold');
+    t.style.opacity=0; t.style.transition='opacity .35s ease'; svg.appendChild(t);
+    const dec=(n.v.split(',')[1]||'').length, val=parseFloat(n.v.replace(',','.'));
+    const fmt=v=>n.pre+v.toFixed(dec).replace('.',',')+n.suf;
+    t.textContent=fmt(0);
+    return {t,val,fmt,delay:.25+(n.bb[1]/H)*.8};
   });
 }
-async function go(i,dir){
-  if(i<0||i>=N||busy&&i===cur) return;
-  busy=true;
+function runNums(d){
+  (d._nums||[]).forEach(n=>{
+    cancelAnimationFrame(n.raf); clearTimeout(n.to); n.t.textContent=n.fmt(0); n.t.style.opacity=0;
+    if(reduce){n.t.style.opacity=1;n.t.textContent=n.fmt(n.val);return}
+    n.to=setTimeout(()=>{n.t.style.opacity=1; const t0=performance.now(), dur=1300;
+      const tick=now=>{const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,3);
+        n.t.textContent=n.fmt(n.val*e); if(k<1) n.raf=requestAnimationFrame(tick)};
+      n.raf=requestAnimationFrame(tick)}, n.delay*1000);
+  });
+}
+function showSteps(d,k){
+  d.querySelectorAll('.el.st').forEach(e=>e.classList.toggle('show',+e.dataset.step<=k));
+}
+async function go(i,dir,full){
+  if(i<0||i>=N) return;
   const d=await load(i);
   const old=nodes[cur];
   if(old && old!==d){
@@ -121,24 +177,28 @@ async function go(i,dir){
     setTimeout(()=>old.classList.remove('out-left','out-right'),600);
   }
   prepare(d);
+  step=full?nSteps(i):0; showSteps(d,step);
   d.classList.remove('built','instant','from-left','from-right','out-left','out-right');
   if(reduce) d.classList.add('instant');
   else if(dir) d.classList.add(dir>0?'from-right':'from-left');
   void d.offsetWidth;
   d.classList.add('on'); d.classList.remove('from-left','from-right');
-  requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('built')));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.classList.add('built'); runNums(d)}));
   cur=i; ui(); history.replaceState(null,'','#'+(i+1));
   [i+1,i-1,i+2].forEach(k=>{if(k>=0&&k<N) load(k)});
-  busy=false;
 }
 function ui(){
   document.getElementById('count').textContent=(cur+1)+' / '+N;
   document.getElementById('progress').style.width=((cur+1)/N*100)+'%';
-  ['prev','eprev'].forEach(id=>document.getElementById(id).disabled=cur===0);
-  ['next','enext'].forEach(id=>document.getElementById(id).disabled=cur===N-1);
+  const ns=nSteps(cur), st=document.getElementById('steps');
+  st.innerHTML=ns?Array.from({length:ns},(_,k)=>'<i class="'+(k<step?'on':'')+'"></i>').join(''):'';
+  st.title=ns?'Klik Next untuk memunculkan bagian berikutnya':'';
+  ['prev','eprev'].forEach(id=>document.getElementById(id).disabled=cur===0&&step===0);
+  ['next','enext'].forEach(id=>document.getElementById(id).disabled=cur===N-1&&step>=nSteps(cur));
   document.querySelectorAll('#grid a').forEach((a,k)=>a.classList.toggle('cur',k===cur));
 }
-const next=()=>go(cur+1,1), prev=()=>go(cur-1,-1);
+function next(){ if(step<nSteps(cur)){step++; showSteps(nodes[cur],step); ui()} else go(cur+1,1) }
+function prev(){ if(step>0){step--; showSteps(nodes[cur],step); ui()} else go(cur-1,-1,true) }
 document.getElementById('next').onclick=next; document.getElementById('enext').onclick=next;
 document.getElementById('prev').onclick=prev; document.getElementById('eprev').onclick=prev;
 const ov=document.getElementById('ov');
@@ -149,11 +209,11 @@ document.getElementById('bfs').onclick=fs;
 const grid=document.getElementById('grid');
 for(let k=0;k<N;k++){const a=document.createElement('a');a.href='#'+(k+1);
   a.innerHTML='<img loading="lazy" src="thumbs/'+pad(k+1)+'.jpg" alt="Slide '+(k+1)+'"><div>Slide '+(k+1)+'</div>';
-  a.onclick=e=>{e.preventDefault();ov.classList.remove('show');go(k,k>cur?1:-1)};grid.appendChild(a);}
+  a.onclick=e=>{e.preventDefault();ov.classList.remove('show');go(k,k>cur?1:-1,false)};grid.appendChild(a);}
 addEventListener('keydown',e=>{
   if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
   else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
-  else if(e.key==='Home') go(0,-1); else if(e.key==='End') go(N-1,1);
+  else if(e.key==='Home') go(0,-1); else if(e.key==='End') go(N-1,1,true);
   else if(e.key==='g'||e.key==='G') toggleOv(); else if(e.key==='f'||e.key==='F') fs();
   else if(e.key==='Escape') ov.classList.remove('show');
 });
@@ -161,7 +221,7 @@ let tx=null; frame.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{pas
 frame.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>40)(dx<0?next:prev)();tx=null});
 frame.addEventListener('click',e=>{const r=frame.getBoundingClientRect();(e.clientX-r.left>r.width*0.3?next:prev)()});
 const start=Math.min(N,Math.max(1,parseInt(location.hash.slice(1))||1))-1;
-go(start,0);
+metaP.then(()=>go(start,0));
 </script>
 </body>
 </html>
